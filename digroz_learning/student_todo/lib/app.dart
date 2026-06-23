@@ -9,6 +9,8 @@ import 'providers/settings_provider.dart';
 import 'providers/notification_provider.dart';
 
 import 'screens/home_screen.dart';
+// 👇 ADD THIS IMPORT
+import 'screens/onboarding_screen.dart'; 
 import 'config/theme.dart';
 import 'config/routes.dart';
 import 'config/constants.dart';
@@ -54,8 +56,8 @@ class StudentTodoApp extends StatelessWidget {
               );
             },
             
-            // FIX: Actually route to onboarding if it is the first launch
-            home: const HomeScreen(),
+            // 👇 FIXED: Now routes dynamically based on the first launch flag
+            home: isFirstLaunch ? const OnboardingScreen() : const HomeScreen(),
             onGenerateRoute: AppRoutes.generateRoute,
           );
         },

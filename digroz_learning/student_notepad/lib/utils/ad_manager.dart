@@ -24,7 +24,7 @@ class AdManager {
     } else {
       // Use REAL ads in production
       if (Platform.isAndroid) {
-        return 'YOUR_ANDROID_BANNER_AD_UNIT_ID'; 
+        return 'ca-app-pub-3215442685919458/5631223903'; 
       } else if (Platform.isIOS) {
         return 'YOUR_IOS_BANNER_AD_UNIT_ID'; 
       }

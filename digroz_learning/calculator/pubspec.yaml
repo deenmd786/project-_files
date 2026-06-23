@@ -1,6 +1,6 @@
 name: smartcalculator
 description: Solve complex math easily with this powerful scientific calculator and pad.
-version: 1.0.0+3
+version: 1.0.0+4
 
 environment:
   sdk: '>=3.1.0 <4.0.0'

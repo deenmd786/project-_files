@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
+// 🟢 IMPORT GOOGLE ADS
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+
 import '../providers/theme_provider.dart';
 import '../config/constants.dart';
+
+// 🟢 IMPORT YOUR AD MANAGER UTILITY
+import '../utils/ad_manager.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -12,6 +18,38 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  // 🟢 AD VARIABLES
+  BannerAd? _bannerAd;
+  bool _isAdLoaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // 🟢 INITIALIZE AD
+    _initBannerAd();
+  }
+
+  void _initBannerAd() {
+    _bannerAd = AdManager.loadBannerAd(
+      onAdLoaded: () {
+        if (mounted) {
+          setState(() => _isAdLoaded = true);
+        }
+      },
+      onAdFailed: (error) {
+        if (mounted) {
+          setState(() => _isAdLoaded = false);
+        }
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _bannerAd?.dispose(); // 🟢 CLEAN UP AD MEMORY
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -62,6 +100,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
       ),
+      // 🟢 ANCHORED BANNER AD AT THE BOTTOM
+      bottomNavigationBar: _isAdLoaded && _bannerAd != null
+          ? SafeArea(
+              child: SizedBox(
+                width: _bannerAd!.size.width.toDouble(),
+                height: _bannerAd!.size.height.toDouble(),
+                child: AdWidget(ad: _bannerAd!),
+              ),
+            )
+          : const SizedBox.shrink(), // Takes up 0 space if ad isn't loaded
     );
   }
 
@@ -85,7 +133,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _buildSettingsCard({required List<Widget> children}) {
     return Container(
       decoration: BoxDecoration(
-        // Keep the custom shadow here, but move the color to the Material widget below
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
@@ -95,11 +142,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ],
       ),
-      // FIX APPLIED HERE: Material widget acts as the canvas for ListTile ripples
       child: Material(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
-        clipBehavior: Clip.antiAlias, // Ensures ripples don't bleed out of the rounded corners
+        clipBehavior: Clip.antiAlias, 
         child: Column(
           children: children,
         ),
@@ -167,7 +213,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _buildAboutSection() {
     return _buildSettingsCard(
       children: [
-        // Now that it's wrapped in a Material widget, tapping this will show a nice ripple!
         ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           onTap: () {

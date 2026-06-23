@@ -16,7 +16,7 @@ class AdManager {
       if (Platform.isIOS) return 'ca-app-pub-3940256099942544/2934735716';
     } else {
       // Production Ad Unit IDs (Replace these before publishing)
-      if (Platform.isAndroid) return 'YOUR_ANDROID_BANNER_AD_UNIT_ID'; 
+      if (Platform.isAndroid) return 'ca-app-pub-3215442685919458/4562253038'; 
       if (Platform.isIOS) return 'YOUR_IOS_BANNER_AD_UNIT_ID'; 
     }
     throw UnsupportedError('Unsupported platform');

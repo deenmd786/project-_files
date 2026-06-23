@@ -1,6 +1,6 @@
 name: smart_alarm
 description: A premium maths puzzel alarm clock application featuring challenge-based dismissal mechanisms to ensure wakefulness.
-version: 1.0.0+2
+version: 1.0.0+3
 
 environment:
   sdk: ">=3.2.0 <4.0.0"

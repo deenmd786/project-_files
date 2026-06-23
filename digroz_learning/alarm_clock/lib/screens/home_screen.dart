@@ -1,4 +1,3 @@
-import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -14,6 +13,9 @@ import '../widgets/common/empty_state.dart';
 import '../config/theme.dart';
 import '../config/constants.dart';
 import '../config/routes.dart';
+
+// 🟢 IMPORT YOUR UTILITY FILE
+import '../utils/ad_manager.dart'; 
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -33,32 +35,21 @@ class _HomeScreenState extends State<HomeScreen> {
     _initBannerAd();
   }
 
-  // 🔴 INITIALIZE THE AD
+  // 🟢 INITIALIZE THE AD VIA UTILITY
   void _initBannerAd() {
-    // These are Google's safe Test IDs. Replace with your actual App ID before launching!
-    final adUnitId = Platform.isAndroid 
-        ? 'ca-app-pub-3940256099942544/6300978111' 
-        : 'ca-app-pub-3940256099942544/2934735716';
-
-    _bannerAd = BannerAd(
-      adUnitId: adUnitId,
-      size: AdSize.banner,
-      request: const AdRequest(),
-      listener: BannerAdListener(
-        onAdLoaded: (ad) {
-          setState(() => _isAdLoaded = true);
-        },
-        onAdFailedToLoad: (ad, error) {
-          debugPrint('BannerAd failed to load: $error');
-          ad.dispose();
-        },
-      ),
-    )..load();
+    _bannerAd = AdManager.loadBannerAd(
+      onAdLoaded: () {
+        setState(() => _isAdLoaded = true);
+      },
+      onAdFailed: (error) {
+        setState(() => _isAdLoaded = false);
+      },
+    );
   }
 
   @override
   void dispose() {
-    _bannerAd?.dispose(); // 🔴 Clean up memory!
+    _bannerAd?.dispose(); // 🟢 Clean up memory!
     super.dispose();
   }
 
@@ -78,7 +69,6 @@ class _HomeScreenState extends State<HomeScreen> {
             stops: const [0.3, 1.0],
           ),
         ),
-        // 🔴 CHANGED TO STACK FOR THE DRAGGABLE SHEET
         child: SafeArea(
           bottom: false, // Allows sheet to go to the very bottom
           child: Stack(
@@ -89,7 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   _buildHeader(),
                   _buildClockSection(),
                   
-                  // 🔴 SHOW AD RIGHT BELOW THE CLOCK
+                  // 🟢 SHOW AD RIGHT BELOW THE CLOCK
                   if (_isAdLoaded && _bannerAd != null) ...[
                     const SizedBox(height: 16),
                     SizedBox(
@@ -324,7 +314,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
   
- Widget _buildAlarmsSection(ScrollController scrollController) {
+  Widget _buildAlarmsSection(ScrollController scrollController) {
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
@@ -342,8 +332,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       child: Consumer<AlarmProvider>(
         builder: (context, provider, child) {
-          
-          // 🔴 FIX 1: The ScrollController now wraps the ENTIRE column!
           return SingleChildScrollView(
             controller: scrollController,
             physics: const BouncingScrollPhysics(),
@@ -391,7 +379,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 
-                // 🔴 FIX 2: Removed 'Expanded' so it takes up natural space
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: provider.isLoading 
@@ -402,7 +389,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         )
                       : provider.alarms.isEmpty
-                          // Empty state doesn't need its own scroller anymore
                           ? EmptyState(
                               icon: Icons.alarm_off_rounded,
                               title: 'No Alarms Set',
@@ -410,7 +396,6 @@ class _HomeScreenState extends State<HomeScreen> {
                               onAction: _createNewAlarm,
                               actionLabel: 'Create Alarm',
                             )
-                          // We no longer pass the scroll controller to the list
                           : AlarmListWidget(alarms: provider.alarms),
                 ),
               ],

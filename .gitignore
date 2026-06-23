@@ -44,12 +44,35 @@ Flutter/Generated.xcconfig
 *.perspectivev3
 
 # ===================================================
-# Backend (Node.js, Python, etc.)
+# Next.js (Web Frontend)
+# ===================================================
+.next/
+out/
+next-env.d.ts
+.lighthouse/
+.pnpm-debug.log*
+
+# ===================================================
+# Backend & Shared JavaScript (Node.js, Python, etc.)
 # ===================================================
 node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
 __pycache__/
 venv/
+
+# ===================================================
+# Environment Variables & Keys (Never commit these!)
+# ===================================================
 .env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env.local
 
 # ===================================================
 # Web / Firebase

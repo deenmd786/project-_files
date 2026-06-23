@@ -1,20 +1,22 @@
 import 'dart:math';
-import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:async';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart'; // Still needed for BannerAd and AdWidget
 
 import '../services/challenge_service.dart';
 import '../services/vibration_service.dart';
 import '../widgets/challenges/math_challenge.dart';
 import '../widgets/challenges/memory_challenge.dart';
-import '../widgets/challenges/puzzle_challenge.dart'; // 🔴 Used properly now!
+import '../widgets/challenges/puzzle_challenge.dart'; 
 import '../widgets/challenges/typing_challenge.dart';
 import '../widgets/challenges/pattern_challenge.dart';
 import '../widgets/challenges/shake_challenge.dart'; 
 import '../config/theme.dart';
 import '../config/constants.dart';
+
+// 🟢 IMPORT YOUR AD MANAGER UTILITY
+import '../utils/ad_manager.dart';
 
 class ChallengeScreen extends StatefulWidget {
   final Map<String, dynamic>? args;
@@ -68,23 +70,21 @@ class _ChallengeScreenState extends State<ChallengeScreen> with TickerProviderSt
     _initBannerAd();
   }
 
+  // 🟢 CLEANED UP: Now uses the AdManager
   void _initBannerAd() {
-    final adUnitId = Platform.isAndroid 
-        ? 'ca-app-pub-3940256099942544/6300978111' 
-        : 'ca-app-pub-3940256099942544/2934735716';
-
-    _bannerAd = BannerAd(
-      adUnitId: adUnitId,
-      size: AdSize.banner,
-      request: const AdRequest(),
-      listener: BannerAdListener(
-        onAdLoaded: (ad) => setState(() => _isAdLoaded = true),
-        onAdFailedToLoad: (ad, error) {
-          debugPrint('Challenge BannerAd failed to load: $error');
-          ad.dispose();
-        },
-      ),
-    )..load();
+    _bannerAd = AdManager.loadBannerAd(
+      onAdLoaded: () {
+        // Checking if mounted prevents errors if the user closes the screen before the ad loads
+        if (mounted) {
+          setState(() => _isAdLoaded = true);
+        }
+      },
+      onAdFailed: (error) {
+        if (mounted) {
+          setState(() => _isAdLoaded = false);
+        }
+      },
+    );
   }
   
   @override
@@ -92,7 +92,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> with TickerProviderSt
     _shakeController.dispose();
     _successController.dispose();
     _hintTimer?.cancel();
-    _bannerAd?.dispose();
+    _bannerAd?.dispose(); // Cleans up the ad memory
     super.dispose();
   }
   
@@ -374,7 +374,6 @@ class _ChallengeScreenState extends State<ChallengeScreen> with TickerProviderSt
                 Expanded(
                   child: Container(
                     width: double.infinity,
-                    // 🔴 FIX 2: Moved boxShadow INSIDE the BoxDecoration
                     decoration: BoxDecoration(
                       color: Theme.of(context).colorScheme.surface,
                       borderRadius: const BorderRadius.only(
@@ -418,6 +417,8 @@ class _ChallengeScreenState extends State<ChallengeScreen> with TickerProviderSt
                                     ),
                                   ),
                                   const SizedBox(height: 24),
+                                  
+                                  // 🟢 AD WIDGET DISPLAY
                                   if (_isAdLoaded && _bannerAd != null) ...[
                                     Container(
                                       width: _bannerAd!.size.width.toDouble(),
@@ -426,6 +427,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> with TickerProviderSt
                                       child: AdWidget(ad: _bannerAd!),
                                     ),
                                   ],
+                                  
                                   _buildBottomControls(),
                                 ],
                               ),
@@ -458,7 +460,6 @@ class _ChallengeScreenState extends State<ChallengeScreen> with TickerProviderSt
           challenge: _challengeService.generateMemoryChallenge(difficulty),
           onAnswer: (answer) => _handleCorrectAnswer(),
         );
-      // 🔴 FIX 3: Properly separated Puzzle and Typing!
       case 'Puzzle':
         return PuzzleChallengeWidget(
           challenge: _challengeService.generatePuzzleChallenge(),

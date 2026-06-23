@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
+// 🟢 IMPORT GOOGLE ADS
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+
 import '../providers/alarm_provider.dart';
 import '../providers/challenge_provider.dart';
 import '../models/alarm_model.dart';
@@ -8,13 +11,16 @@ import '../services/vibration_service.dart';
 import '../config/theme.dart';
 import '../config/constants.dart';
 
+// 🟢 IMPORT YOUR AD MANAGER UTILITY
+import '../utils/ad_manager.dart';
+
 // --- Challenge Imports ---
 import '../widgets/challenges/math_challenge.dart';
 import '../widgets/challenges/memory_challenge.dart';
 import '../widgets/challenges/puzzle_challenge.dart';
 import '../widgets/challenges/typing_challenge.dart';
 import '../widgets/challenges/pattern_challenge.dart';
-import '../widgets/challenges/shake_challenge.dart'; // 🔴 ADDED SHAKE IMPORT
+import '../widgets/challenges/shake_challenge.dart'; 
 
 // --- Extracted UI Widgets ---
 import '../widgets/alarm_dismiss/live_clock.dart';
@@ -34,6 +40,10 @@ class _AlarmDismissScreenState extends State<AlarmDismissScreen> with SingleTick
   late AlarmModel _alarm;
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
+
+  // 🟢 AD VARIABLES
+  BannerAd? _bannerAd;
+  bool _isAdLoaded = false;
   
   @override
   void initState() {
@@ -55,11 +65,30 @@ class _AlarmDismissScreenState extends State<AlarmDismissScreen> with SingleTick
     _pulseAnimation = Tween<double>(begin: 1.0, end: 1.15).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
+
+    // 🟢 INITIALIZE AD
+    _initBannerAd();
+  }
+
+  void _initBannerAd() {
+    _bannerAd = AdManager.loadBannerAd(
+      onAdLoaded: () {
+        if (mounted) {
+          setState(() => _isAdLoaded = true);
+        }
+      },
+      onAdFailed: (error) {
+        if (mounted) {
+          setState(() => _isAdLoaded = false);
+        }
+      },
+    );
   }
 
   @override
   void dispose() {
     _pulseController.dispose();
+    _bannerAd?.dispose(); // 🟢 CLEAN UP AD MEMORY
     super.dispose();
   }
   
@@ -98,6 +127,20 @@ class _AlarmDismissScreenState extends State<AlarmDismissScreen> with SingleTick
                     onSnooze: _snoozeAlarm,
                     onForceStop: _dismissAlarm,
                   ),
+
+                  // 🟢 SHOW BANNER AD AT THE BOTTOM
+                  if (_isAdLoaded && _bannerAd != null) ...[
+                    const SizedBox(height: 16),
+                    Container(
+                      width: _bannerAd!.size.width.toDouble(),
+                      height: _bannerAd!.size.height.toDouble(),
+                      margin: const EdgeInsets.only(bottom: 8),
+                      child: AdWidget(ad: _bannerAd!),
+                    ),
+                  ] else ...[
+                    // Add just a little padding if the ad hasn't loaded yet
+                    const SizedBox(height: 16),
+                  ],
                 ],
               );
             },
@@ -165,7 +208,7 @@ class _AlarmDismissScreenState extends State<AlarmDismissScreen> with SingleTick
         return cp.typingChallenge != null;
       case 'Pattern Match':
         return cp.patternChallenge != null;
-      case 'Phone Shake': // 🔴 Added Shake Routing
+      case 'Phone Shake': 
         return cp.shakeChallenge != null;
       default:
         return cp.mathChallenge != null;
@@ -199,7 +242,7 @@ class _AlarmDismissScreenState extends State<AlarmDismissScreen> with SingleTick
           challenge: challengeProvider.patternChallenge!,
           onAnswer: _handleAnswer,
         );
-      case 'Phone Shake': // 🔴 Added Shake Routing
+      case 'Phone Shake': 
         return ShakeChallengeWidget(
           challenge: challengeProvider.shakeChallenge!,
           onAnswer: _handleAnswer,
@@ -288,7 +331,7 @@ class _AlarmDismissScreenState extends State<AlarmDismissScreen> with SingleTick
               ),
               const SizedBox(height: 24),
               Text(
-                'Good Morning!',
+                _getGreeting(), 
                 style: GoogleFonts.poppins(
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
@@ -318,5 +361,18 @@ class _AlarmDismissScreenState extends State<AlarmDismissScreen> with SingleTick
         navigator.pop(); // Pop Screen back to Home
       }
     });
+  }
+
+  String _getGreeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) {
+      return 'Good Morning!';
+    } else if (hour < 17) {
+      return 'Good Afternoon!';
+    } else if (hour < 21) {
+      return 'Good Evening!';
+    } else {
+      return 'Good Night!';
+    }
   }
 }
