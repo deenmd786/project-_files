@@ -1,0 +1,59 @@
+# ===================================================
+# OS & IDE Files
+# ===================================================
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+*.swp
+
+# ===================================================
+# Flutter & Dart
+# ===================================================
+build/
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# ===================================================
+# Android
+# ===================================================
+.gradle/
+local.properties
+key.properties
+*.keystore
+*.jks
+captures/
+
+# ===================================================
+# iOS & macOS
+# ===================================================
+Pods/
+.symlinks/
+Flutter/ephemeral/
+Flutter/Generated.xcconfig
+*.modulemap
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.pbxuser
+*.perspectivev3
+
+# ===================================================
+# Backend (Node.js, Python, etc.)
+# ===================================================
+node_modules/
+__pycache__/
+venv/
+.env
+
+# ===================================================
+# Web / Firebase
+# ===================================================
+.firebase/
+firebase-debug.log
+firebase-debug.log.*

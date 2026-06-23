@@ -1,0 +1,79 @@
+name: smart_alarm
+description: A premium maths puzzel alarm clock application featuring challenge-based dismissal mechanisms to ensure wakefulness.
+version: 1.0.0+2
+
+environment:
+  sdk: ">=3.2.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Architecture & State Management
+  provider: ^6.1.5+1
+  flutter_riverpod: ^2.4.9
+  riverpod_annotation: ^2.3.3
+
+  # Storage
+  sqflite: ^2.3.0
+  shared_preferences: ^2.2.2
+  path_provider: ^2.1.1
+  hive_flutter: ^1.1.0
+  hive: ^2.2.3
+
+  # Notifications & Background
+  flutter_local_notifications: ^17.1.2
+  alarm: ^4.0.1  
+  vibration: ^3.1.8
+
+  # File Picker
+  file_picker: ^12.0.0-beta.4
+
+  # Audio
+  audioplayers: ^6.0.0
+  just_audio: ^0.9.36
+
+  # UI & Animations
+  shimmer: ^3.0.0
+  lottie: ^2.7.0
+  animations: ^2.0.11
+  google_fonts: ^6.1.0
+  flutter_svg: ^2.0.9
+  flutter_animate: ^4.5.2
+
+  # Permissions
+  permission_handler: ^11.1.0
+
+  # Utilities
+  intl: ^0.19.0
+  uuid: ^4.2.2
+  collection: ^1.18.0
+
+  # Math
+  math_expressions: ^2.4.0
+  google_mobile_ads: ^9.0.0
+  sensors_plus: ^7.0.0
+
+dev_dependencies:
+  # REQUIRED: Provides the testing framework
+  flutter_test:
+    sdk: flutter
+
+  # OPTIONAL: You can remove this if you don't want static analysis linting rules
+  flutter_lints: ^3.0.1
+
+  # REQUIRED: Code generators for your architecture and storage
+  riverpod_generator: ^3.0.0-dev.2
+  hive_generator: ^2.0.1
+  build_runner: ^2.4.8
+
+  # REQUIRED: Mocking and testing utilities for your logic tests
+  mockito: any
+
+# Core Flutter settings and asset declarations
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/fonts/
+    - assets/animations/
+    - assets/sounds/

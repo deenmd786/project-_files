@@ -1,0 +1,80 @@
+name: nism_exam_prep
+description: "A comprehensive NISM exam preparation app featuring mock tests, chapter-wise notes, and bilingual support in Hindi and English."
+publish_to: 'none'
+version: 1.0.0+19
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.6
+  google_fonts: ^6.1.0
+  http: ^1.2.0
+  google_sign_in: ^6.2.1
+  in_app_purchase: ^3.1.13
+  google_mobile_ads: ^5.2.0
+  url_launcher: ^6.3.1
+  shimmer: ^3.0.0
+  flutter_launcher_icons: ^0.13.1
+  lottie: ^3.1.0
+   
+
+  # State Management (Ready for future scaling)
+  flutter_riverpod: ^2.5.1
+  
+  # Data Storage
+  shared_preferences: ^2.2.2
+
+  # Multimedia
+  audioplayers: ^6.0.0
+
+  # Networking & Downloads
+  dio: ^5.4.0
+  path_provider: ^2.1.2
+  permission_handler: ^11.3.0
+
+  # PDF Viewer
+  flutter_pdfview: ^1.3.2
+  flutter_native_splash: ^2.4.7
+  share_plus: ^12.0.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/audio/
+    - assets/images/
+    - assets/icons/
+
+# --- FLUTTER LAUNCHER ICONS MUST BE COMPLETELY TO THE LEFT ---
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icons/app_icon.png"
+  min_sdk_android: 21
+
+
+flutter_native_splash:
+  # The background color of the splash screen
+  color: "#2877f8" 
+  # Path to your updated logo
+  image: assets/icons/icon.png 
+  
+  # Platform specific toggles
+  android: true
+  ios: true
+  web: false # Set to true if you are also targeting web
+  
+  # Android 12+ handles splash screens differently. 
+  # You can specify a separate image for Android 12 here if needed.
+  android_12:
+    image: assets/icons/icon.png
+    icon_background_color: "#2877f8"
+
